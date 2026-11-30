@@ -12,7 +12,7 @@ export default function Logo({ size = 160 }) {
       <Polyline points={pts} stroke="#FFFFFF" strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
       <G>
         <Line x1={66} y1={134} x2={94} y2={106} stroke={colors.mirror} strokeWidth={7} strokeLinecap="round" />
-        <Line x1={66} y1={26} x2={94} y2={54} stroke={colors.mirror} strokeWidth={7} strokeLinecap="round" />
+        <Line x1={66} y1={54} x2={94} y2={26} stroke={colors.mirror} strokeWidth={7} strokeLinecap="round" />
       </G>
       <Circle cx={20} cy={120} r={10} fill={colors.bgElevated} stroke={c} strokeWidth={3} />
       <Circle cx={140} cy={40} r={20} fill={c} opacity={0.25} />

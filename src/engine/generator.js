@@ -1,4 +1,4 @@
-import { DIRS, REFLECT, toggle, trace, isSolved } from './board.js';
+import { DIRS, REFLECT, invalidateCells, toggle, trace, isSolved } from './board.js';
 import { createRng, hashString } from './rng.js';
 import { solve } from './solver.js';
 
@@ -155,6 +155,7 @@ function tryBuild(p, rng) {
   lockIdx.forEach((i) => {
     level.mirrors[i].locked = true;
   });
+  invalidateCells(level);
 
   if (!isSolved(level, level.solution)) return null;
 

@@ -7,7 +7,9 @@ import { solve } from '../src/engine/solver.js';
 let errors = 0;
 const t0 = Date.now();
 
-function check(level, label) {
+function check(generated, label) {
+  // Verse kopie: zo test je de level-data zelf, zonder caches uit de generator.
+  const level = JSON.parse(JSON.stringify(generated));
   const problems = [];
   if (!isSolved(level, level.solution)) problems.push('oplossing werkt niet');
   if (isSolved(level, level.start)) problems.push('al opgelost bij start');
@@ -28,7 +30,8 @@ function check(level, label) {
 for (const w of WORLDS) {
   const pars = [];
   for (let i = 0; i < LEVELS_PER_WORLD; i++) {
-    const lvl = check(getLevel(w.id, i), `wereld ${w.id} level ${i + 1}`);
+    const lvl = getLevel(w.id, i);
+    check(lvl, `wereld ${w.id} level ${i + 1}`);
     pars.push(lvl.par);
   }
   console.log(`Wereld ${w.id} (${w.name}): par per level ${pars.join(' ')}`);

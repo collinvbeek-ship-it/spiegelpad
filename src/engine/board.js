@@ -38,9 +38,18 @@ export function buildCells(level) {
 
 function getCells(level) {
   if (!level._cells) {
-    Object.defineProperty(level, '_cells', { value: buildCells(level), enumerable: false });
+    Object.defineProperty(level, '_cells', {
+      value: buildCells(level),
+      enumerable: false,
+      configurable: true,
+    });
   }
   return level._cells;
+}
+
+// Na het wijzigen van muren, spiegels, doelen of filters moet de opzoektabel opnieuw.
+export function invalidateCells(level) {
+  delete level._cells;
 }
 
 // Volgt de straal vanaf de bron.
