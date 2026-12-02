@@ -12,7 +12,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.wav': 'audio/w
 
 function serve() {
   const server = http.createServer((req, res) => {
-    let p = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    let p = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/^\/spiegelpad\/play/, ''));
     if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) p = path.join(root, 'index.html');
     res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' });
     fs.createReadStream(p).pipe(res);
@@ -35,7 +35,7 @@ const H = 956;
   // Voortgang klaarzetten zodat alle werelden open zijn.
   const stars = {};
   for (let w = 1; w <= 4; w++) for (let l = 0; l < 24; l++) stars[`w${w}-l${l}`] = (l * 7 + w) % 5 === 0 ? 2 : 3;
-  await page.goto('http://localhost:8124/');
+  await page.goto('http://localhost:8124/spiegelpad/play/');
   await page.evaluate((s) => {
     localStorage.setItem('spiegelpad:v1', JSON.stringify({ stars: s, daily: {}, settings: { sound: false, haptics: false }, seenTips: {} }));
   }, stars);

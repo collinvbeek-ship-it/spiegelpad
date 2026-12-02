@@ -25,7 +25,8 @@
     "verify": "node scripts/verify-levels.mjs",
     "sounds": "node scripts/make-sounds.mjs",
     "export:web": "expo export --platform web --output-dir dist",
-    "smoke": "node scripts/smoke-test.cjs shots"
+    "smoke": "node scripts/smoke-test.cjs shots",
+    "export:play": "expo export --platform web --output-dir docs/play"
   },
   "private": true
 }

@@ -44,6 +44,9 @@
           "enableBackgroundRecording": false
         }
       ]
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/spiegelpad/play"
+    }
   }
 }

@@ -10,7 +10,7 @@ const out = process.argv[2] || 'shots';
 fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wav': 'audio/wav', '.ico': 'image/x-icon', '.png': 'image/png', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
-  let p = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+  let p = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/^\/spiegelpad\/play/, ''));
   if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) p = path.join(root, 'index.html');
   res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' });
   fs.createReadStream(p).pipe(res);
@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('http://localhost:8123/');
+  await page.goto('http://localhost:8123/spiegelpad/play/');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}/1-home.png` });
 
