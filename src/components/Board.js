@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, G, Line, Path, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { beamColors, colors } from '../theme.js';
+import { BeamFlow, TapPointer, TargetBurst } from './effects.js';
 
 const NATIVE = Platform.OS !== 'web';
 
@@ -80,6 +81,7 @@ const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disa
   const rot = useRef(new Animated.Value(deg.current)).current;
   const prevType = useRef(type);
   const pulse = useRef(new Animated.Value(0)).current;
+  const flash = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (prevType.current !== type) {
@@ -91,8 +93,10 @@ const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disa
         easing: Easing.out(Easing.back(1.6)),
         useNativeDriver: NATIVE,
       }).start();
+      flash.setValue(1);
+      Animated.timing(flash, { toValue: 0, duration: 380, useNativeDriver: NATIVE }).start();
     }
-  }, [type, rot]);
+  }, [type, rot, flash]);
 
   useEffect(() => {
     if (!hinted) {
@@ -137,6 +141,20 @@ const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disa
           }}
         />
       )}
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: cell * 0.1,
+          top: cell * 0.1,
+          width: cell * 0.8,
+          height: cell * 0.8,
+          borderRadius: cell,
+          backgroundColor: colors.accent,
+          opacity: flash.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] }),
+          transform: [{ scale: flash.interpolate({ inputRange: [0, 1], outputRange: [1.25, 0.7] }) }],
+        }}
+      />
       <Animated.View style={{ width: cell, height: cell, transform: [{ rotate }] }}>
         <Svg width={cell} height={cell}>
           <Line x1={pad} y1={cell - pad} x2={cell - pad} y2={pad} stroke={color} strokeWidth={cell * 0.11} strokeLinecap="round" />
@@ -154,12 +172,48 @@ const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disa
   );
 });
 
-export default function Board({ level, state, result, width, onToggle, hintIdx, disabled }) {
+export default function Board({ level, state, result, width, onToggle, hintIdx, pointerIdx, disabled, solved }) {
   const { size } = level;
   const cell = width / size;
 
+  const glow = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(glow, { toValue: solved ? 1 : 0, duration: 450, useNativeDriver: NATIVE }).start();
+  }, [solved, glow]);
+
+  const pointerMirror = pointerIdx != null ? level.mirrors[pointerIdx] : null;
+
   return (
     <View style={{ width, height: width }}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: -10,
+          top: -10,
+          right: -10,
+          bottom: -10,
+          borderRadius: cell * 0.3,
+          borderWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: 'rgba(7,11,20,0.75)',
+        }}
+      />
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: -10,
+          top: -10,
+          right: -10,
+          bottom: -10,
+          borderRadius: cell * 0.3,
+          borderWidth: 2,
+          borderColor: colors.accent,
+          backgroundColor: 'rgba(92,242,255,0.06)',
+          opacity: glow,
+        }}
+      />
       <Svg width={width} height={width} style={{ position: 'absolute' }}>
         <Defs>
           <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
@@ -204,6 +258,12 @@ export default function Board({ level, state, result, width, onToggle, hintIdx, 
         <SourceIcon s={level.source} cell={cell} />
       </Svg>
 
+      <BeamFlow segments={result.segments} cell={cell} width={width} solved={solved} />
+
+      {level.targets.map((t, i) => (
+        <TargetBurst key={`tb${i}`} x={t.x} y={t.y} cell={cell} lit={result.lit[i]} color={targetColor(t)} />
+      ))}
+
       {level.mirrors.map((m, i) => (
         <Mirror
           key={`m${i}`}
@@ -216,6 +276,8 @@ export default function Board({ level, state, result, width, onToggle, hintIdx, 
           onToggle={onToggle}
         />
       ))}
+
+      {pointerMirror && !disabled ? <TapPointer x={pointerMirror.x} y={pointerMirror.y} cell={cell} /> : null}
     </View>
   );
 }

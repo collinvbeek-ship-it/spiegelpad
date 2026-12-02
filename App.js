@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import Background from './src/components/Background.js';
 import { preloadSounds } from './src/feedback.js';
 import GameScreen from './src/screens/GameScreen.js';
 import HomeScreen from './src/screens/HomeScreen.js';
@@ -9,7 +10,7 @@ import LevelsScreen from './src/screens/LevelsScreen.js';
 import SettingsScreen from './src/screens/SettingsScreen.js';
 import WorldsScreen from './src/screens/WorldsScreen.js';
 import { ProgressProvider, useProgress } from './src/storage.js';
-import { colors } from './src/theme.js';
+import { colors, worldColors } from './src/theme.js';
 
 const SCREENS = {
   home: HomeScreen,
@@ -50,7 +51,13 @@ function Navigator() {
 
   const top = stack[stack.length - 1];
   const Screen = SCREENS[top.name];
-  return <Screen key={`${stack.length}-${top.name}-${JSON.stringify(top.params)}`} params={top.params} nav={nav} />;
+  const tint = worldColors[top.params.world] || colors.accent;
+  return (
+    <>
+      <Background tint={tint} />
+      <Screen key={`${stack.length}-${top.name}-${JSON.stringify(top.params)}`} params={top.params} nav={nav} />
+    </>
+  );
 }
 
 export default function App() {

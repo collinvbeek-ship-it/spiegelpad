@@ -35,7 +35,7 @@ const server = http.createServer((req, res) => {
   await page.getByRole('button', { name: 'Spiegel, tik om te draaien' }).first().click();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${out}/3-win.png` });
-  const won = await page.getByText('Opgelost').count();
+  const won = await page.getByText(/^(Perfect!|Opgelost)$/).count();
 
   await page.getByRole('button', { name: 'Volgende level' }).click();
   await page.waitForTimeout(800);

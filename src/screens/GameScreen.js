@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Board from '../components/Board.js';
-import { Button, Header, Stars } from '../components/ui.js';
+import { Burst, NATIVE } from '../components/effects.js';
+import IntroCard from '../components/IntroCard.js';
+import { Button, Header, Star } from '../components/ui.js';
 import { toggle, trace } from '../engine/board.js';
 import { getDaily, getLevel, LEVELS_PER_WORLD, starsFor, WORLDS } from '../engine/levels.js';
 import { hint as findHint } from '../engine/solver.js';
 import { haptic, playSound } from '../feedback.js';
 import { isWorldUnlocked, useProgress } from '../storage.js';
-import { colors } from '../theme.js';
+import { colors, worldColors } from '../theme.js';
 
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
@@ -136,7 +138,33 @@ export default function GameScreen({ params, nav }) {
   const title =
     mode === 'daily' ? dailyTitle(params.dateKey) : `Wereld ${params.world} · Level ${params.level + 1}`;
   const world = mode === 'level' ? WORLDS[params.world - 1] : null;
-  const tip = world && params.level < 2 ? world.tip : null;
+  const tip = world && world.id > 1 && params.level < 2 ? world.tip : null;
+
+  // Tutorial: de eerste drie levels van wereld 1.
+  const tutorial = mode === 'level' && params.world === 1 && params.level <= 2 ? params.level : null;
+  const pointerIdx = useMemo(
+    () => (tutorial != null && tutorial <= 1 && !won ? findHint(level, state) : null),
+    [tutorial, won, level, state],
+  );
+  let coach = null;
+  if (tutorial === 0) {
+    coach = moves === 0
+      ? 'Het licht komt uit de bron en kaatst op spiegels. Tik op de spiegel die oplicht.'
+      : 'Zie je hoe het licht nu een andere kant op gaat?';
+  } else if (tutorial === 1) {
+    coach = 'Elke tik draait een spiegel een kwartslag. Volg het licht naar het doel.';
+  } else if (tutorial === 2) {
+    coach = 'Par is het kleinste aantal zetten. Haal je de par, dan krijg je 3 sterren. Lukt het zonder hulp?';
+  }
+
+  const [introOpen, setIntroOpen] = useState(
+    mode === 'level' && params.world > 1 && params.level === 0 && !progress.data.seenTips[params.world],
+  );
+  const closeIntro = () => {
+    setIntroOpen(false);
+    progress.markTipSeen(params.world);
+  };
+  const accent = worldColors[params.world] || colors.accent;
 
   const boardWidth = Math.min(winW - 32, winH - insets.top - insets.bottom - 260, 520);
   const finalStars = starsFor(moves, level.par, usedHint);
@@ -151,7 +179,16 @@ export default function GameScreen({ params, nav }) {
         <Stat label="Doelen" value={`${litCount}/${level.targets.length}`} />
       </View>
 
-      <View style={styles.tipBox}>{tip ? <Text style={styles.tip}>{tip}</Text> : null}</View>
+      <View style={styles.tipBox}>
+        {coach ? (
+          <View style={[styles.coach, { borderColor: accent + '66' }]}>
+            <Text style={[styles.coachLabel, { color: accent }]}>UITLEG {tutorial + 1}/3</Text>
+            <Text style={styles.coachText}>{coach}</Text>
+          </View>
+        ) : tip ? (
+          <Text style={[styles.tip, { color: accent }]}>{tip}</Text>
+        ) : null}
+      </View>
 
       <View style={styles.boardWrap}>
         <Board
@@ -162,7 +199,9 @@ export default function GameScreen({ params, nav }) {
           width={boardWidth}
           onToggle={onToggle}
           hintIdx={hintIdx}
-          disabled={won}
+          pointerIdx={pointerIdx}
+          disabled={won || introOpen}
+          solved={won}
         />
       </View>
 
@@ -184,8 +223,11 @@ export default function GameScreen({ params, nav }) {
           onNext={goNext}
           onRetry={restart}
           onMenu={nav.back}
+          accent={accent}
         />
       )}
+
+      {introOpen && world ? <IntroCard world={world} accent={accent} onClose={closeIntro} /> : null}
     </View>
   );
 }
@@ -199,14 +241,14 @@ function Stat({ label, value }) {
   );
 }
 
-function WinOverlay({ stars, moves, par, daily, hasNext, lockedNext, onNext, onRetry, onMenu }) {
+function WinOverlay({ stars, moves, par, daily, hasNext, lockedNext, onNext, onRetry, onMenu, accent }) {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(anim, { toValue: 1, friction: 7, tension: 70, useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.spring(anim, { toValue: 1, friction: 7, tension: 70, useNativeDriver: NATIVE }).start();
   }, [anim]);
 
   const msg =
-    stars === 3 ? 'Perfect opgelost.' : moves <= par ? 'Opgelost met een hint.' : `Lukt het in ${par} zetten?`;
+    stars === 3 ? 'Binnen de par, drie sterren.' : moves <= par ? 'Opgelost met een hint.' : `Lukt het in ${par} zetten?`;
 
   return (
     <View style={styles.overlay}>
@@ -216,9 +258,14 @@ function WinOverlay({ stars, moves, par, daily, hasNext, lockedNext, onNext, onR
           { opacity: anim, transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] },
         ]}
       >
-        <Text style={styles.winTitle}>Opgelost</Text>
-        <View style={{ marginVertical: 16 }}>
-          <Stars count={stars} size={40} gap={8} />
+        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+          <Burst size={300} color={accent} delay={150} />
+          <Text style={styles.winTitle}>{stars === 3 ? 'Perfect!' : 'Opgelost'}</Text>
+        </View>
+        <View style={{ marginVertical: 16, flexDirection: 'row', gap: 10 }}>
+          {[0, 1, 2].map((i) => (
+            <PopStar key={i} filled={i < stars} delay={250 + i * 180} />
+          ))}
         </View>
         <Text style={styles.winText}>
           {moves} {moves === 1 ? 'zet' : 'zetten'} · par {par}
@@ -241,13 +288,44 @@ function WinOverlay({ stars, moves, par, daily, hasNext, lockedNext, onNext, onR
   );
 }
 
+function PopStar({ filled, delay }) {
+  const anim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(anim, { toValue: 1, delay, friction: 4, tension: 120, useNativeDriver: NATIVE }).start();
+  }, [anim, delay]);
+  return (
+    <Animated.View
+      style={{
+        opacity: anim.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
+        transform: [
+          { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) },
+          { rotate: anim.interpolate({ inputRange: [0, 1], outputRange: ['-40deg', '0deg'] }) },
+        ],
+      }}
+    >
+      <Star filled={filled} size={46} />
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+  root: { flex: 1, backgroundColor: 'transparent' },
   stats: { flexDirection: 'row', justifyContent: 'center', gap: 36, marginTop: 4 },
   stat: { alignItems: 'center', minWidth: 56 },
   statValue: { color: colors.text, fontSize: 24, fontWeight: '800', fontVariant: ['tabular-nums'] },
   statLabel: { color: colors.textDim, fontSize: 12, marginTop: 2, letterSpacing: 1, textTransform: 'uppercase' },
-  tipBox: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 28 },
+  tipBox: { minHeight: 64, justifyContent: 'center', paddingHorizontal: 16, alignItems: 'center' },
+  coach: {
+    backgroundColor: 'rgba(15,22,38,0.92)',
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    maxWidth: 520,
+    alignSelf: 'stretch',
+  },
+  coachLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginBottom: 3 },
+  coachText: { color: colors.text, fontSize: 14, lineHeight: 20 },
   tip: { color: colors.accent, fontSize: 14, textAlign: 'center', lineHeight: 20 },
   boardWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   controls: { flexDirection: 'row', justifyContent: 'center', gap: 10, paddingHorizontal: 16 },

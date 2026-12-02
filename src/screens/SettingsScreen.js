@@ -81,7 +81,7 @@ function Row({ label, children, danger }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+  root: { flex: 1, backgroundColor: 'transparent' },
   body: { padding: 16, gap: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
   group: { backgroundColor: colors.bgElevated, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
   row: {

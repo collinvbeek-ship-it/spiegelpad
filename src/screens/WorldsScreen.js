@@ -3,9 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header, Star } from '../components/ui.js';
 import { WORLDS } from '../engine/levels.js';
 import { isWorldUnlocked, UNLOCK_THRESHOLD, useProgress, worldStats } from '../storage.js';
-import { beamColors, colors } from '../theme.js';
-
-const WORLD_COLORS = [beamColors.W, beamColors.G, beamColors.A, beamColors.M];
+import { colors, worldColors } from '../theme.js';
 
 export default function WorldsScreen({ nav }) {
   const insets = useSafeAreaInsets();
@@ -19,7 +17,7 @@ export default function WorldsScreen({ nav }) {
           const unlocked = isWorldUnlocked(data, w.id);
           const st = worldStats(data, w.id);
           const prev = i > 0 ? worldStats(data, w.id - 1) : null;
-          const accent = WORLD_COLORS[i];
+          const accent = worldColors[w.id];
           return (
             <Pressable
               key={w.id}
@@ -65,7 +63,7 @@ export default function WorldsScreen({ nav }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+  root: { flex: 1, backgroundColor: 'transparent' },
   list: { padding: 16, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
   card: {
     flexDirection: 'row',

@@ -1,4 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
+import { NATIVE } from '../components/effects.js';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Logo from '../components/Logo.js';
 import { Button, Stars } from '../components/ui.js';
@@ -14,13 +17,51 @@ export default function HomeScreen({ nav }) {
   const dailyStars = data.daily[today] || 0;
   const totalStars = Object.values(data.stars).reduce((a, b) => a + b, 0);
 
+  const pulse = useRef(new Animated.Value(0)).current;
+  const intro = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(intro, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start();
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE }),
+        Animated.timing(pulse, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse, intro]);
+
   return (
     <View style={[styles.root, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
-      <View style={styles.hero}>
-        <Logo size={150} />
+      <Animated.View
+        style={[
+          styles.hero,
+          { opacity: intro, transform: [{ translateY: intro.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }] },
+        ]}
+      >
+        <View style={{ width: 170, height: 170, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View
+            style={{
+              position: 'absolute',
+              opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }),
+              transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.08] }) }],
+            }}
+          >
+            <Svg width={260} height={260}>
+              <Defs>
+                <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
+                  <Stop offset="0" stopColor={colors.accent} stopOpacity="0.28" />
+                  <Stop offset="1" stopColor={colors.accent} stopOpacity="0" />
+                </RadialGradient>
+              </Defs>
+              <Circle cx={130} cy={130} r={130} fill="url(#halo)" />
+            </Svg>
+          </Animated.View>
+          <Logo size={150} />
+        </View>
         <Text style={styles.title}>SPIEGELPAD</Text>
         <Text style={styles.subtitle}>Leid het licht. Raak elk doel.</Text>
-      </View>
+      </Animated.View>
 
       <View style={styles.actions}>
         <Button
@@ -56,7 +97,7 @@ export default function HomeScreen({ nav }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24, justifyContent: 'space-between' },
+  root: { flex: 1, backgroundColor: 'transparent', paddingHorizontal: 24, justifyContent: 'space-between' },
   hero: { alignItems: 'center', marginTop: 24 },
   title: { color: colors.text, fontSize: 34, fontWeight: '800', letterSpacing: 7, marginTop: 18 },
   subtitle: { color: colors.textDim, fontSize: 16, marginTop: 8 },

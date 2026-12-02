@@ -31,3 +31,11 @@ export const fonts = {
   body: { fontSize: 16 },
   small: { fontSize: 13 },
 };
+
+// Elke wereld een eigen accentkleur.
+export const worldColors = {
+  1: '#5CF2FF',
+  2: '#6BFF8A',
+  3: '#FFB547',
+  4: '#FF5CE1',
+};
