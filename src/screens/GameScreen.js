@@ -183,7 +183,7 @@ export default function GameScreen({ params, nav }) {
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
       {boardRect ? (
-        <Arena width={winW} height={winH} board={boardRect} theme={theme} seed={level.id} id="game" />
+        <Arena width={winW} height={winH} board={boardRect} theme={theme} seed={level.id} id="game" animated />
       ) : null}
       <Header title={title} onBack={nav.back} />
 

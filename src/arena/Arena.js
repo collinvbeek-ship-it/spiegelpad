@@ -1,12 +1,14 @@
 import { memo, useMemo } from 'react';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { createRng, hashString } from '../engine/rng.js';
+import { View } from 'react-native';
+import ArenaLife, { SWAY } from './ArenaLife.js';
 import { DECOR, DECOR_SIZE } from './decor.js';
 
 // Tekent een complete arena rond het speelveld.
 // board: { x, y, size } in pixels: de plek waar het speelbord komt.
 // tiles: optioneel aantal vakken, om (in previews) zelf een tegelvloer te tekenen.
-function Arena({ width, height, board, theme, seed = 'arena', tiles, id = 'a', fades = true }) {
+function Arena({ width, height, board, theme, seed = 'arena', tiles, id = 'a', fades = true, animated = false }) {
   const scene = useMemo(() => buildScene(width, height, board, theme, seed), [width, height, board, theme, seed]);
   const { x: bx, y: by, size } = board;
   const pad = scene.pad;
@@ -15,22 +17,13 @@ function Arena({ width, height, board, theme, seed = 'arena', tiles, id = 'a', f
   const pw = size + pad * 2;
   const rx = pad * 0.9;
   const t = theme;
+  // In de bewegende versie tekent ArenaLife de wiegende en zwevende objecten.
+  const staticDecor = animated ? scene.decor.filter((d) => !SWAY.has(d.type) && d.type !== 'orb') : scene.decor;
 
   return (
-    <Svg width={width} height={height} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width, height }}>
+    <Svg width={width} height={height} style={{ position: 'absolute', left: 0, top: 0 }}>
       <Defs>
-        <RadialGradient id={`vig${id}`} cx={(bx + size / 2) / width} cy={(by + size / 2) / height} r="0.85" gradientUnits="objectBoundingBox">
-          <Stop offset="0.45" stopColor="#000" stopOpacity="0" />
-          <Stop offset="1" stopColor="#000" stopOpacity={t.vignette} />
-        </RadialGradient>
-        <LinearGradient id={`top${id}`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#05070D" stopOpacity="0.75" />
-          <Stop offset="1" stopColor="#05070D" stopOpacity="0" />
-        </LinearGradient>
-        <LinearGradient id={`bot${id}`} x1="0" y1="1" x2="0" y2="0">
-          <Stop offset="0" stopColor="#05070D" stopOpacity="0.7" />
-          <Stop offset="1" stopColor="#05070D" stopOpacity="0" />
-        </LinearGradient>
         <RadialGradient id={`post${id}`} cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={t.glow} stopOpacity="0.55" />
           <Stop offset="1" stopColor={t.glow} stopOpacity="0" />
@@ -50,7 +43,7 @@ function Arena({ width, height, board, theme, seed = 'arena', tiles, id = 'a', f
       <Rect x={px - pad * 1.6} y={py - pad * 1.6} width={pw + pad * 3.2} height={pw + pad * 3.2} rx={rx * 2.4} fill={t.borderDark} opacity={0.22} />
 
       {/* Decoraties achter het platform (boven) */}
-      {scene.decor.filter((d) => d.y < by + size / 2).map((d, i) => renderDecor(d, `u${i}`, t))}
+      {staticDecor.filter((d) => d.y < by + size / 2).map((d, i) => renderDecor(d, `u${i}`, t))}
 
       {/* Platform: schaduw, zijkant, rand, blokken */}
       <Rect x={px + pad * 0.3} y={py + pad * 1.1} width={pw} height={pw} rx={rx} fill="#000" opacity={0.38} />
@@ -80,8 +73,25 @@ function Arena({ width, height, board, theme, seed = 'arena', tiles, id = 'a', f
       ))}
 
       {/* Decoraties voor het platform (onder) */}
-      {scene.decor.filter((d) => d.y >= by + size / 2).map((d, i) => renderDecor(d, `l${i}`, t))}
+      {staticDecor.filter((d) => d.y >= by + size / 2).map((d, i) => renderDecor(d, `l${i}`, t))}
 
+    </Svg>
+    {animated ? <ArenaLife width={width} height={height} scene={scene} board={board} theme={theme} seed={seed} /> : null}
+    <Svg width={width} height={height} style={{ position: 'absolute', left: 0, top: 0 }}>
+      <Defs>
+        <RadialGradient id={`vig${id}`} cx={(bx + size / 2) / width} cy={(by + size / 2) / height} r="0.85" gradientUnits="objectBoundingBox">
+          <Stop offset="0.45" stopColor="#000" stopOpacity="0" />
+          <Stop offset="1" stopColor="#000" stopOpacity={t.vignette} />
+        </RadialGradient>
+        <LinearGradient id={`top${id}`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#05070D" stopOpacity="0.75" />
+          <Stop offset="1" stopColor="#05070D" stopOpacity="0" />
+        </LinearGradient>
+        <LinearGradient id={`bot${id}`} x1="0" y1="1" x2="0" y2="0">
+          <Stop offset="0" stopColor="#05070D" stopOpacity="0.7" />
+          <Stop offset="1" stopColor="#05070D" stopOpacity="0" />
+        </LinearGradient>
+      </Defs>
       {/* Belichting */}
       <Rect width={width} height={height} fill={`url(#vig${id})`} />
       {fades ? (
@@ -91,6 +101,7 @@ function Arena({ width, height, board, theme, seed = 'arena', tiles, id = 'a', f
         </>
       ) : null}
     </Svg>
+    </View>
   );
 }
 
