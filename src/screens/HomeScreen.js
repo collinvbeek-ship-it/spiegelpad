@@ -7,9 +7,10 @@ import Board from '../components/Board.js';
 import { NATIVE } from '../components/effects.js';
 import { Button, Star, Stars } from '../components/ui.js';
 import { trace } from '../engine/board.js';
-import { todayKey, WORLDS } from '../engine/levels.js';
+import { todayKey } from '../engine/levels.js';
 import { nextLevel, useProgress } from '../storage.js';
 import { colors, worldColors } from '../theme.js';
+import { APP_NAME, t, worldText } from '../i18n.js';
 
 // Mini-puzzel die zichzelf speelt op het platform van het startscherm.
 const DEMO = {
@@ -70,10 +71,10 @@ export default function HomeScreen({ nav }) {
 
       {/* Titel */}
       <Animated.View style={[styles.titleWrap, { top: insets.top + 28 }, rise(-16)]}>
-        <Text style={[styles.title, { textShadowColor: accent }]}>SPIEGELPAD</Text>
+        <Text style={[styles.title, { textShadowColor: accent }]}>{APP_NAME.toUpperCase()}</Text>
         <View style={[styles.arenaChip, { borderColor: accent + '88' }]}>
           <Text style={[styles.arenaChipText, { color: accent }]}>
-            ARENA {next.world} · {WORLDS[next.world - 1].name.toUpperCase()}
+            {t('arenaChip', { n: next.world, name: worldText(next.world).name.toUpperCase() })}
           </Text>
         </View>
       </Animated.View>
@@ -95,33 +96,33 @@ export default function HomeScreen({ nav }) {
       {/* Knoppen */}
       <Animated.View style={[styles.panel, { paddingBottom: insets.bottom + 18 }, rise(30)]}>
         <Button
-          label={totalStars ? `Verder · level ${next.level + 1}` : 'Spelen'}
+          label={totalStars ? t('continueLevel', { n: next.level + 1 }) : t('play')}
           onPress={() => nav.push('game', { mode: 'level', ...next })}
           style={styles.playBtn}
         />
         <View style={styles.row}>
-          <Button variant="ghost" label="Werelden" onPress={() => nav.push('worlds')} style={{ flex: 1 }} />
+          <Button variant="ghost" label={t('worlds')} onPress={() => nav.push('worlds')} style={{ flex: 1 }} />
           <Pressable
             onPress={() => nav.push('game', { mode: 'daily', dateKey: today })}
             accessibilityRole="button"
-            accessibilityLabel="Dagpuzzel"
+            accessibilityLabel={t('daily')}
             style={({ pressed }) => [styles.daily, { borderColor: accent + '66' }, pressed && { opacity: 0.85 }]}
           >
-            <Text style={styles.dailyTitle}>Dagpuzzel</Text>
+            <Text style={styles.dailyTitle}>{t('daily')}</Text>
             {dailyStars ? (
               <Stars count={dailyStars} size={12} />
             ) : (
-              <Text style={[styles.badge, { backgroundColor: accent }]}>NIEUW</Text>
+              <Text style={[styles.badge, { backgroundColor: accent }]}>{t('new')}</Text>
             )}
           </Pressable>
         </View>
         <View style={styles.footer}>
           <View style={styles.starTotal}>
             <Star filled size={14} />
-            <Text style={styles.footerText}>{totalStars} sterren</Text>
+            <Text style={styles.footerText}>{t('starsTotal', { n: totalStars })}</Text>
           </View>
           <Pressable onPress={() => nav.push('settings')} hitSlop={12} accessibilityRole="button">
-            <Text style={styles.link}>Instellingen</Text>
+            <Text style={styles.link}>{t('settings')}</Text>
           </Pressable>
         </View>
       </Animated.View>

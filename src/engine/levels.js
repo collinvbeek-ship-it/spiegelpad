@@ -3,32 +3,8 @@ import { generateLevel } from './generator.js';
 export const LEVELS_PER_WORLD = 25;
 export const LEVEL_VERSION = 'v1';
 
-export const WORLDS = [
-  {
-    id: 1,
-    name: 'Tempeltuin',
-    tagline: 'Draai de spiegels, raak het doel.',
-    tip: 'Tik op een spiegel om hem te draaien. Leid het licht naar het doel.',
-  },
-  {
-    id: 2,
-    name: 'Kristalgrot',
-    tagline: 'Eén straal, meerdere doelen.',
-    tip: 'Alle doelen moeten tegelijk oplichten.',
-  },
-  {
-    id: 3,
-    name: 'Woestijnruïne',
-    tagline: 'Muren en vaste spiegels.',
-    tip: 'Muren houden licht tegen. Spiegels met een slot kun je niet draaien.',
-  },
-  {
-    id: 4,
-    name: 'Sterrenwacht',
-    tagline: 'Filters kleuren het licht.',
-    tip: 'Een filter kleurt het licht. Een doel licht alleen op in zijn eigen kleur.',
-  },
-];
+// Weergavenamen en teksten staan in src/i18n.js (worldsData).
+export const WORLDS = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }];
 
 const lerp = (a, b, t) => Math.round(a + (b - a) * t);
 

@@ -13,12 +13,10 @@ import { hint as findHint } from '../engine/solver.js';
 import { haptic, playSound } from '../feedback.js';
 import { isWorldUnlocked, useProgress } from '../storage.js';
 import { colors, worldColors } from '../theme.js';
-
-const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+import { formatDay, t, worldText } from '../i18n.js';
 
 function dailyTitle(dateKey) {
-  const [, m, d] = dateKey.split('-');
-  return `Dagpuzzel ${Number(d)} ${MONTHS[Number(m) - 1]}`;
+  return t('dailyTitle', { date: formatDay(dateKey) });
 }
 
 export default function GameScreen({ params, nav }) {
@@ -138,9 +136,9 @@ export default function GameScreen({ params, nav }) {
   };
 
   const title =
-    mode === 'daily' ? dailyTitle(params.dateKey) : `Wereld ${params.world} · Level ${params.level + 1}`;
+    mode === 'daily' ? dailyTitle(params.dateKey) : t('gameTitle', { w: params.world, l: params.level + 1 });
   const world = mode === 'level' ? WORLDS[params.world - 1] : null;
-  const tip = world && world.id > 1 && params.level < 2 ? world.tip : null;
+  const tip = world && world.id > 1 && params.level < 2 ? worldText(world.id).tip : null;
 
   // Tutorial: de eerste drie levels van wereld 1.
   const tutorial = mode === 'level' && params.world === 1 && params.level <= 2 ? params.level : null;
@@ -150,13 +148,11 @@ export default function GameScreen({ params, nav }) {
   );
   let coach = null;
   if (tutorial === 0) {
-    coach = moves === 0
-      ? 'Het licht komt uit de bron en kaatst op spiegels. Tik op de spiegel die oplicht.'
-      : 'Zie je hoe het licht nu een andere kant op gaat?';
+    coach = moves === 0 ? t('tut0a') : t('tut0b');
   } else if (tutorial === 1) {
-    coach = 'Elke tik draait een spiegel een kwartslag. Volg het licht naar het doel.';
+    coach = t('tut1');
   } else if (tutorial === 2) {
-    coach = 'Par is het kleinste aantal zetten. Haal je de par, dan krijg je 3 sterren. Lukt het zonder hulp?';
+    coach = t('tut2');
   }
 
   const [introOpen, setIntroOpen] = useState(
@@ -188,15 +184,15 @@ export default function GameScreen({ params, nav }) {
       <Header title={title} onBack={nav.back} />
 
       <View style={styles.stats}>
-        <Stat label="Zetten" value={moves} />
-        <Stat label="Par" value={level.par} />
-        <Stat label="Doelen" value={`${litCount}/${level.targets.length}`} />
+        <Stat label={t('moves')} value={moves} />
+        <Stat label={t('par')} value={level.par} />
+        <Stat label={t('targets')} value={`${litCount}/${level.targets.length}`} />
       </View>
 
       <View style={styles.tipBox}>
         {coach ? (
           <View style={[styles.coach, { borderColor: accent + '66' }]}>
-            <Text style={[styles.coachLabel, { color: accent }]}>UITLEG {tutorial + 1}/3</Text>
+            <Text style={[styles.coachLabel, { color: accent }]}>{t('tutorialLabel', { n: tutorial + 1 })}</Text>
             <Text style={styles.coachText}>{coach}</Text>
           </View>
         ) : tip ? (
@@ -227,11 +223,11 @@ export default function GameScreen({ params, nav }) {
       </View>
 
       <View style={styles.controls}>
-        <Button small variant="ghost" label="Ongedaan" onPress={undo} disabled={!history.length || won} style={styles.ctrl} />
-        <Button small variant="ghost" label="Hint" onPress={showHint} disabled={won} style={styles.ctrl} />
-        <Button small variant="ghost" label="Opnieuw" onPress={restart} style={styles.ctrl} />
+        <Button small variant="ghost" label={t('undo')} onPress={undo} disabled={!history.length || won} style={styles.ctrl} />
+        <Button small variant="ghost" label={t('hint')} onPress={showHint} disabled={won} style={styles.ctrl} />
+        <Button small variant="ghost" label={t('restart')} onPress={restart} style={styles.ctrl} />
       </View>
-      {usedHint && !won ? <Text style={styles.hintNote}>Met een hint haal je maximaal 2 sterren.</Text> : null}
+      {usedHint && !won ? <Text style={styles.hintNote}>{t('hintNote')}</Text> : null}
 
       {showWin && (
         <WinOverlay
@@ -269,7 +265,7 @@ function WinOverlay({ stars, moves, par, daily, hasNext, lockedNext, onNext, onR
   }, [anim]);
 
   const msg =
-    stars === 3 ? 'Binnen de par, drie sterren.' : moves <= par ? 'Opgelost met een hint.' : `Lukt het in ${par} zetten?`;
+    stars === 3 ? t('winPerfect') : moves <= par ? t('winHint') : t('winTry', { par });
 
   return (
     <View style={styles.overlay}>
@@ -281,7 +277,7 @@ function WinOverlay({ stars, moves, par, daily, hasNext, lockedNext, onNext, onR
       >
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>
           <Burst size={300} color={accent} delay={150} />
-          <Text style={styles.winTitle}>{stars === 3 ? 'Perfect!' : 'Opgelost'}</Text>
+          <Text style={styles.winTitle}>{stars === 3 ? t('perfect') : t('solved')}</Text>
         </View>
         <View style={{ marginVertical: 16, flexDirection: 'row', gap: 10 }}>
           {[0, 1, 2].map((i) => (
@@ -289,20 +285,20 @@ function WinOverlay({ stars, moves, par, daily, hasNext, lockedNext, onNext, onR
           ))}
         </View>
         <Text style={styles.winText}>
-          {moves} {moves === 1 ? 'zet' : 'zetten'} · par {par}
+          {moves === 1 ? t('movesLineOne', { par }) : t('movesLine', { n: moves, par })}
         </Text>
         <Text style={styles.winSub}>{msg}</Text>
         {lockedNext ? (
-          <Text style={styles.winSub}>Haal 20 levels in deze wereld om de volgende te openen.</Text>
+          <Text style={styles.winSub}>{t('winLocked')}</Text>
         ) : null}
 
         <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 20 }}>
           {daily ? (
-            <Button label="Terug naar menu" onPress={onMenu} />
+            <Button label={t('toMenu')} onPress={onMenu} />
           ) : (
-            <Button label={hasNext ? 'Volgende level' : 'Naar overzicht'} onPress={onNext} />
+            <Button label={hasNext ? t('nextLevel') : t('toOverview')} onPress={onNext} />
           )}
-          <Button variant="ghost" label="Nog een keer" onPress={onRetry} />
+          <Button variant="ghost" label={t('again')} onPress={onRetry} />
         </View>
       </Animated.View>
     </View>

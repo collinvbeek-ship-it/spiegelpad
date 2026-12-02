@@ -1,5 +1,5 @@
 // Maakt App Store-screenshots (6.9 inch, 1320x2868) van de webbuild.
-// Gebruik: npm run export:web && node scripts/store-screenshots.cjs <outdir>
+// Gebruik: npm run export:web && node scripts/store-screenshots.cjs <outdir> [en|nl]
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -7,6 +7,11 @@ const path = require('path');
 
 const root = path.join(__dirname, '..', 'dist');
 const out = process.argv[2] || 'store-screenshots';
+const lang = process.argv[3] || 'en';
+const L = {
+  en: { worlds: 'Worlds', world: 'World', again: 'Play again', back: 'Back' },
+  nl: { worlds: 'Werelden', world: 'Wereld', again: 'Nog een keer', back: 'Terug' },
+}[lang];
 fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wav': 'audio/wav', '.ico': 'image/x-icon', '.png': 'image/png' };
 
@@ -29,7 +34,7 @@ const H = 956;
 
   const server = await serve();
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3 });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, locale: lang === 'nl' ? 'nl-NL' : 'en-US' });
   const page = await ctx.newPage();
 
   // Voortgang klaarzetten zodat alle werelden open zijn.
@@ -49,8 +54,8 @@ const H = 956;
   };
 
   async function openLevel(world, level) {
-    await page.getByRole('button', { name: 'Werelden' }).click();
-    await page.getByRole('button', { name: new RegExp(`^Wereld ${world},`) }).click();
+    await page.getByRole('button', { name: L.worlds }).click();
+    await page.getByRole('button', { name: new RegExp(`^${L.world} ${world},`) }).click();
     await page.getByRole('button', { name: new RegExp(`^Level ${level + 1},`) }).click();
     await page.waitForTimeout(500);
   }
@@ -58,7 +63,7 @@ const H = 956;
   async function applyFlips(world, level, keepLast) {
     const lvl = getLevel(world, level);
     const { flips } = solve(lvl, lvl.start);
-    const mirrors = page.getByRole('button', { name: /piegel/ });
+    const mirrors = page.getByRole('button', { name: lang === 'nl' ? /piegel/ : /irror/ });
     const todo = flips.slice(0, flips.length - keepLast);
     for (const i of todo) {
       await mirrors.nth(i).click();
@@ -67,8 +72,8 @@ const H = 956;
   }
 
   async function home() {
-    while ((await page.getByRole('button', { name: 'Terug' }).count()) > 0) {
-      await page.getByRole('button', { name: 'Terug' }).first().click();
+    while ((await page.getByRole('button', { name: L.back }).count()) > 0) {
+      await page.getByRole('button', { name: L.back }).first().click();
       await page.waitForTimeout(200);
     }
   }
@@ -84,7 +89,7 @@ const H = 956;
   await applyFlips(2, 15, 0);
   raw.win = await page.screenshot({ type: 'png' }); // opgelost bord, vlak voor het winscherm
   await page.waitForTimeout(1200);
-  await page.getByRole('button', { name: 'Nog een keer' }).click();
+  await page.getByRole('button', { name: L.again }).click();
   await home();
 
   // 3. Muren, beginstand
@@ -95,17 +100,26 @@ const H = 956;
 
   // 4. Startscherm en werelden
   await snap('home');
-  await page.getByRole('button', { name: 'Werelden' }).click();
+  await page.getByRole('button', { name: L.worlds }).click();
   await snap('werelden');
 
   // Samenstellen met kop en ondertitel.
-  const slides = [
-    ['kleur', 'Buig het licht', 'Draai spiegels en leid de straal naar elk doel.'],
-    ['muren', 'Denk vooruit', 'Muren, vaste spiegels en lokspiegels.'],
-    ['win', 'Drie sterren', 'Los elk level op in zo min mogelijk zetten.'],
-    ['werelden', '4 arena\'s', '100 levels, elke arena een nieuwe twist.'],
-    ['home', 'Elke dag nieuw', 'Een verse dagpuzzel, iedere dag.'],
-  ];
+  const slides = {
+    en: [
+      ['kleur', 'Bend the light', 'Turn antique mirrors and guide the beam to every target.'],
+      ['muren', 'Think ahead', 'Walls, locked mirrors and decoys.'],
+      ['win', 'Three stars', 'Solve each level in as few moves as possible.'],
+      ['werelden', '4 arenas', '100 levels, each arena with a new twist.'],
+      ['home', 'New every day', 'A fresh daily puzzle, every single day.'],
+    ],
+    nl: [
+      ['kleur', 'Buig het licht', 'Draai antieke spiegels en leid de straal naar elk doel.'],
+      ['muren', 'Denk vooruit', 'Muren, vaste spiegels en lokspiegels.'],
+      ['win', 'Drie sterren', 'Los elk level op in zo min mogelijk zetten.'],
+      ['werelden', "4 arena's", '100 levels, elke arena een nieuwe twist.'],
+      ['home', 'Elke dag nieuw', 'Een verse dagpuzzel, iedere dag.'],
+    ],
+  }[lang];
 
   const frame = await ctx.newPage();
   await frame.setViewportSize({ width: W, height: H });

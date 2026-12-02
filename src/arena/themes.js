@@ -3,7 +3,7 @@
 export const THEMES = {
   1: {
     key: 'tuin',
-    name: 'Tempeltuin',
+    name: 'Temple Garden',
     ground: '#2E5B3A',
     groundShade: '#244B2F',
     groundLight: '#3A6E46',
@@ -26,7 +26,7 @@ export const THEMES = {
   },
   2: {
     key: 'grot',
-    name: 'Kristalgrot',
+    name: 'Crystal Cave',
     ground: '#1B2131',
     groundShade: '#151A27',
     groundLight: '#232B3F',
@@ -49,7 +49,7 @@ export const THEMES = {
   },
   3: {
     key: 'woestijn',
-    name: 'Woestijnruïne',
+    name: 'Desert Ruins',
     ground: '#C9A16A',
     groundShade: '#B88F5A',
     groundLight: '#D8B47E',
@@ -72,7 +72,7 @@ export const THEMES = {
   },
   4: {
     key: 'sterren',
-    name: 'Sterrenwacht',
+    name: 'Star Observatory',
     ground: '#1D1633',
     groundShade: '#17112A',
     groundLight: '#271E44',

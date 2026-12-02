@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Spiegelpad",
-    "slug": "spiegelpad",
+    "name": "Mirrorlight",
+    "slug": "mirrorlight",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,15 +13,16 @@
       "backgroundColor": "#070B14"
     },
     "ios": {
-      "bundleIdentifier": "nl.collinvbeek.spiegelpad",
+      "bundleIdentifier": "nl.collinvbeek.mirrorlight",
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "en"
       }
     },
     "android": {
-      "package": "nl.collinvbeek.spiegelpad",
+      "package": "nl.collinvbeek.mirrorlight",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#070B14",
@@ -42,6 +43,21 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "en",
+              "nl"
+            ],
+            "android": [
+              "en",
+              "nl"
+            ]
+          }
         }
       ]
     ],

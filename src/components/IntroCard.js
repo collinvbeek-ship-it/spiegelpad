@@ -6,12 +6,11 @@ import { colors } from '../theme.js';
 import Board from './Board.js';
 import { NATIVE } from './effects.js';
 import { Button } from './ui.js';
+import { t, worldText } from '../i18n.js';
 
 // Kleine voorbeeldborden die de nieuwe mechaniek van een wereld laten zien.
 const EXAMPLES = {
   2: {
-    title: 'Nieuw: meerdere doelen',
-    text: 'Eén lichtstraal moet nu alle doelen tegelijk raken. Het licht gaat gewoon door een doel heen.',
     level: {
       size: 4,
       source: { x: 0, y: 1, dir: 'E' },
@@ -23,8 +22,6 @@ const EXAMPLES = {
     state: ['\\'],
   },
   3: {
-    title: 'Nieuw: muren en sloten',
-    text: 'Muren houden het licht tegen. Een spiegel met een slot zit vast: die kun je niet draaien.',
     level: {
       size: 4,
       source: { x: 0, y: 0, dir: 'E' },
@@ -36,8 +33,6 @@ const EXAMPLES = {
     state: ['\\'],
   },
   4: {
-    title: 'Nieuw: kleur',
-    text: 'Een filter kleurt het licht. Een gekleurd doel licht alleen op als het licht dezelfde kleur heeft.',
     level: {
       size: 4,
       source: { x: 0, y: 1, dir: 'E' },
@@ -54,6 +49,7 @@ const noop = () => {};
 
 export default function IntroCard({ world, accent, onClose }) {
   const ex = EXAMPLES[world.id];
+  const wt = worldText(world.id);
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.spring(anim, { toValue: 1, friction: 8, tension: 70, useNativeDriver: NATIVE }).start();
@@ -71,13 +67,13 @@ export default function IntroCard({ world, accent, onClose }) {
           { opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] },
         ]}
       >
-        <Text style={[styles.kicker, { color: accent }]}>WERELD {world.id}</Text>
-        <Text style={styles.title}>{ex.title}</Text>
+        <Text style={[styles.kicker, { color: accent }]}>{t('worldKicker', { n: world.id })}</Text>
+        <Text style={styles.title}>{wt.introTitle}</Text>
         <View style={styles.example}>
           <Board level={ex.level} state={ex.state} result={result} width={168} onToggle={noop} disabled solved={false} theme={themeFor(world.id)} />
         </View>
-        <Text style={styles.text}>{ex.text}</Text>
-        <Button label="Begrepen" onPress={onClose} style={{ alignSelf: 'stretch', marginTop: 18 }} />
+        <Text style={styles.text}>{wt.introText}</Text>
+        <Button label={t('gotIt')} onPress={onClose} style={{ alignSelf: 'stretch', marginTop: 18 }} />
       </Animated.View>
     </View>
   );

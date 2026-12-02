@@ -7,6 +7,7 @@ import { Header, Star } from '../components/ui.js';
 import { WORLDS } from '../engine/levels.js';
 import { isWorldUnlocked, UNLOCK_THRESHOLD, useProgress, worldStats } from '../storage.js';
 import { colors, worldColors } from '../theme.js';
+import { t, worldText } from '../i18n.js';
 
 const BANNER_H = 132;
 
@@ -18,20 +19,21 @@ export default function WorldsScreen({ nav }) {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <Header title="Werelden" onBack={nav.back} />
+      <Header title={t('worlds')} onBack={nav.back} />
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}>
         {WORLDS.map((w, i) => {
           const unlocked = isWorldUnlocked(data, w.id);
           const st = worldStats(data, w.id);
           const prev = i > 0 ? worldStats(data, w.id - 1) : null;
           const accent = worldColors[w.id];
+          const wt = worldText(w.id);
           const boardSize = 76;
           return (
             <Pressable
               key={w.id}
               onPress={unlocked ? () => nav.push('levels', { world: w.id }) : undefined}
               accessibilityRole="button"
-              accessibilityLabel={`Wereld ${w.id}, ${w.name}${unlocked ? '' : ', op slot'}`}
+              accessibilityLabel={`${t('worldA11y', { n: w.id, name: wt.name })}${unlocked ? '' : `, ${t('locked')}`}`}
               style={({ pressed }) => [
                 styles.card,
                 { borderColor: unlocked ? accent + '66' : colors.border },
@@ -60,8 +62,8 @@ export default function WorldsScreen({ nav }) {
                   <Rect width={cardW} height={BANNER_H} fill={`url(#shade${w.id})`} />
                 </Svg>
                 <View style={styles.bannerText}>
-                  <Text style={[styles.kicker, { color: accent }]}>WERELD {w.id}</Text>
-                  <Text style={styles.name}>{w.name}</Text>
+                  <Text style={[styles.kicker, { color: accent }]}>{t('worldKicker', { n: w.id })}</Text>
+                  <Text style={styles.name}>{wt.name}</Text>
                 </View>
                 {!unlocked && (
                   <View style={styles.locked}>
@@ -75,7 +77,7 @@ export default function WorldsScreen({ nav }) {
 
               <View style={styles.info}>
                 <Text style={styles.tagline}>
-                  {unlocked ? w.tagline : `Haal nog ${UNLOCK_THRESHOLD - (prev?.done || 0)} levels in wereld ${w.id - 1} om deze arena te openen.`}
+                  {unlocked ? wt.tagline : t('unlockHint', { n: UNLOCK_THRESHOLD - (prev?.done || 0), prev: w.id - 1 })}
                 </Text>
                 {unlocked && (
                   <View style={styles.progressRow}>
@@ -95,7 +97,7 @@ export default function WorldsScreen({ nav }) {
             </Pressable>
           );
         })}
-        <Text style={styles.more}>Meer arena's volgen in een update.</Text>
+        <Text style={styles.more}>{t('moreArenas')}</Text>
       </ScrollView>
     </View>
   );

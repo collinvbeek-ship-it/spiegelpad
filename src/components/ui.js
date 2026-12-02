@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { colors } from '../theme.js';
+import { t } from '../i18n.js';
 
 export function Button({ label, onPress, variant = 'primary', disabled, style, small }) {
   const primary = variant === 'primary';
@@ -60,7 +61,7 @@ export function Header({ title, onBack, right }) {
         onPress={onBack}
         hitSlop={14}
         accessibilityRole="button"
-        accessibilityLabel="Terug"
+        accessibilityLabel={t('back')}
         style={styles.backBtn}
       >
         <Svg width={22} height={22} viewBox="0 0 24 24">

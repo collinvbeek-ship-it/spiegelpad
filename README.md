@@ -1,4 +1,4 @@
-# Spiegelpad
+# Mirrorlight
 
 Een logische puzzelgame: draai spiegels zodat de lichtstraal alle doelen raakt. Gebouwd met Expo (React Native), JavaScript.
 
@@ -38,7 +38,7 @@ npm run verify          # controleert dat alle levels oplosbaar zijn en de par k
 
 1. **Apple Developer-account** (99 USD/jaar) op developer.apple.com.
 2. **Privacybeleid online zetten**: GitHub → Settings → Pages → Source: "Deploy from a branch", branch `main`, map `/docs`. De URL wordt `https://collinvbeek-ship-it.github.io/spiegelpad/privacy.html`. Pages werkt gratis op een publieke repo.
-3. **App aanmaken in App Store Connect**: Apps → + → Nieuwe app. Bundle ID: `nl.collinvbeek.spiegelpad`, naam: Spiegelpad.
+3. **App aanmaken in App Store Connect**: Apps → + → Nieuwe app. Bundle ID: `nl.collinvbeek.mirrorlight`, naam: Mirrorlight.
 4. **Bouwen en insturen**:
    ```bash
    npm install -g eas-cli
@@ -47,9 +47,13 @@ npm run verify          # controleert dat alle levels oplosbaar zijn en de par k
    eas submit --platform ios --latest
    ```
    EAS vraagt bij de eerste build om in te loggen met je Apple ID en regelt certificaten zelf.
-5. **Gegevens invullen** in App Store Connect met `store/app-store-teksten.md` en de screenshots uit `store/screenshots/`.
+5. **Gegevens invullen** in App Store Connect met `store/app-store-teksten.md` en de screenshots uit `store/screenshots/en/` (Engels) en `store/screenshots/nl/` (Nederlands).
 6. **Insturen voor review.**
 
 ## Levels aanpassen
 
 De moeilijkheid per wereld staat in `paramsFor()` in `src/engine/levels.js`. Na een wijziging veranderen de levels. Verhoog dan `LEVEL_VERSION` als er al spelers zijn, en draai `npm run verify`.
+
+## Talen
+
+Alle teksten staan in `src/i18n.js`. Engels is de standaard; staat de iPhone op Nederlands, dan krijgt de speler Nederlands. Een taal toevoegen: kopieer het `en`-blok, vertaal het en voeg de taal toe aan `supportedLocales` in `app.json`.

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from '../components/ui.js';
 import { useProgress } from '../storage.js';
 import { colors } from '../theme.js';
+import { APP_NAME, t } from '../i18n.js';
 
 // Pas dit aan als je privacybeleid ergens anders staat.
 export const PRIVACY_URL = 'https://collinvbeek-ship-it.github.io/spiegelpad/privacy.html';
@@ -17,21 +18,21 @@ export default function SettingsScreen({ nav }) {
     const doReset = () => resetProgress();
     if (Platform.OS === 'web') {
       // eslint-disable-next-line no-alert
-      if (globalThis.confirm?.('Alle voortgang wissen?')) doReset();
+      if (globalThis.confirm?.(t('resetConfirmWeb'))) doReset();
       return;
     }
-    Alert.alert('Voortgang wissen', 'Al je sterren en voortgang worden gewist. Dit kun je niet ongedaan maken.', [
-      { text: 'Annuleren', style: 'cancel' },
-      { text: 'Wissen', style: 'destructive', onPress: doReset },
+    Alert.alert(t('resetTitle'), t('resetBody'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('erase'), style: 'destructive', onPress: doReset },
     ]);
   };
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <Header title="Instellingen" onBack={nav.back} />
+      <Header title={t('settings')} onBack={nav.back} />
       <View style={styles.body}>
         <View style={styles.group}>
-          <Row label="Geluid">
+          <Row label={t('sound')}>
             <Switch
               value={data.settings.sound}
               onValueChange={(v) => setSetting('sound', v)}
@@ -40,7 +41,7 @@ export default function SettingsScreen({ nav }) {
             />
           </Row>
           <View style={styles.sep} />
-          <Row label="Trillen">
+          <Row label={t('haptics')}>
             <Switch
               value={data.settings.haptics}
               onValueChange={(v) => setSetting('haptics', v)}
@@ -52,19 +53,19 @@ export default function SettingsScreen({ nav }) {
 
         <View style={styles.group}>
           <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link">
-            <Row label="Privacybeleid">
+            <Row label={t('privacy')}>
               <Text style={styles.chev}>›</Text>
             </Row>
           </Pressable>
           <View style={styles.sep} />
           <Pressable onPress={confirmReset} accessibilityRole="button">
-            <Row label="Voortgang wissen" danger />
+            <Row label={t('resetProgress')} danger />
           </Pressable>
         </View>
 
         <Text style={styles.footer}>
-          Spiegelpad {version}
-          {'\n'}Geen account, geen tracking. Je voortgang staat alleen op dit toestel.
+          {APP_NAME} {version}
+          {'\n'}{t('settingsFooter')}
         </Text>
       </View>
     </View>

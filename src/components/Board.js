@@ -1,8 +1,9 @@
 import { memo, useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, View } from 'react-native';
-import Svg, { Circle, Defs, G, Line, Path, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, LinearGradient, Line, Path, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { beamColors, colors } from '../theme.js';
 import { BeamFlow, TapPointer, TargetBurst } from './effects.js';
+import { t } from '../i18n.js';
 
 const NATIVE = Platform.OS !== 'web';
 
@@ -142,6 +143,71 @@ function Beam({ segments, cell }) {
 }
 
 // Eén spiegel: draait met een animatie een kwartslag bij elke wissel.
+// Antieke spiegel: sierlijke lijst, zilverglas met schittering, krullen aan de uiteinden.
+// Horizontaal getekend en 45 graden gedraaid, zodat hij als '/' staat.
+const AntiqueMirror = memo(function AntiqueMirror({ cell, locked }) {
+  const c = cell / 2;
+  const L = cell * 0.84;
+  const T = Math.max(7, cell * 0.24);
+  const x0 = c - L / 2;
+  const y0 = c - T / 2;
+  const frame = locked ? '#5B4A3A' : '#B8863B';
+  const frameHi = locked ? '#7D6A57' : '#F1D79A';
+  const frameDark = locked ? '#2C221A' : '#6E4A1C';
+  const gid = locked ? 'glassLocked' : 'glass';
+  const fin = T * 0.46;
+  return (
+    <Svg width={cell} height={cell}>
+      <Defs>
+        <LinearGradient id={gid} x1="0" y1="0" x2="0.35" y2="1">
+          <Stop offset="0" stopColor={locked ? '#A9B3BF' : '#F4FAFF'} />
+          <Stop offset="0.45" stopColor={locked ? '#6F7B89' : '#A9C0D8'} />
+          <Stop offset="1" stopColor={locked ? '#8D98A6' : '#DCE8F6'} />
+        </LinearGradient>
+      </Defs>
+      <G transform={`rotate(-45 ${c} ${c})`}>
+        {/* schaduw */}
+        <Rect x={x0 + 1.5} y={y0 + T * 0.45} width={L} height={T} rx={T / 2} fill="#000" opacity={0.35} />
+        {/* lijst */}
+        <Rect x={x0} y={y0} width={L} height={T} rx={T / 2} fill={frame} stroke={frameDark} strokeWidth={1.2} />
+        <Rect x={x0 + T * 0.4} y={y0 + 1.2} width={L - T * 0.8} height={T * 0.22} rx={T * 0.11} fill={frameHi} opacity={0.85} />
+        {/* glas */}
+        <Rect x={x0 + fin * 1.25} y={y0 + T * 0.24} width={L - fin * 2.5} height={T * 0.52} rx={T * 0.26} fill={`url(#${gid})`} stroke={frameDark} strokeWidth={0.8} />
+        <Line x1={c - L * 0.18} y1={y0 + T * 0.66} x2={c - L * 0.1} y2={y0 + T * 0.34} stroke="#FFFFFF" strokeWidth={Math.max(1, T * 0.1)} strokeLinecap="round" opacity={locked ? 0.35 : 0.9} />
+        <Line x1={c - L * 0.06} y1={y0 + T * 0.66} x2={c - L * 0.03} y2={y0 + T * 0.4} stroke="#FFFFFF" strokeWidth={Math.max(0.8, T * 0.06)} strokeLinecap="round" opacity={locked ? 0.25 : 0.7} />
+        {/* sierknoppen aan de uiteinden */}
+        {[x0 + fin * 0.75, x0 + L - fin * 0.75].map((fx, i) => (
+          <G key={i}>
+            <Circle cx={fx} cy={c} r={fin} fill={frame} stroke={frameDark} strokeWidth={1.1} />
+            <Circle cx={fx} cy={c} r={fin * 0.5} fill={frameHi} opacity={0.9} />
+            <Circle cx={fx - fin * 0.15} cy={c - fin * 0.15} r={fin * 0.18} fill="#FFFFFF" opacity={locked ? 0.3 : 0.8} />
+            <Path
+              d={i === 0
+                ? `M${fx - fin} ${c} L${fx - fin * 1.6} ${c - fin * 0.35} L${fx - fin * 1.6} ${c + fin * 0.35} Z`
+                : `M${fx + fin} ${c} L${fx + fin * 1.6} ${c - fin * 0.35} L${fx + fin * 1.6} ${c + fin * 0.35} Z`}
+              fill={frame}
+              stroke={frameDark}
+              strokeWidth={0.8}
+            />
+          </G>
+        ))}
+        {/* ijzeren banden bij een vaste spiegel */}
+        {locked
+          ? [c - L * 0.22, c + L * 0.22].map((bx, i) => (
+              <G key={`b${i}`}>
+                <Rect x={bx - T * 0.16} y={y0 - 1} width={T * 0.32} height={T + 2} rx={1} fill="#2C221A" />
+                <Circle cx={bx} cy={c} r={T * 0.08} fill="#9C8A74" />
+              </G>
+            ))
+          : null}
+        {/* draaipunt */}
+        <Circle cx={c} cy={c} r={T * 0.22} fill={frameDark} />
+        <Circle cx={c} cy={c} r={T * 0.12} fill={frameHi} />
+      </G>
+    </Svg>
+  );
+});
+
 const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disabled, theme }) {
   const deg = useRef(type === '/' ? 0 : 90);
   const rot = useRef(new Animated.Value(deg.current)).current;
@@ -180,15 +246,13 @@ const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disa
     return () => loop.stop();
   }, [hinted, pulse]);
 
-  const pad = cell * 0.16;
-  const color = m.locked ? colors.mirrorLocked : colors.mirror;
   const rotate = rot.interpolate({ inputRange: [0, 360], outputRange: ['0deg', '360deg'] });
 
   return (
     <Pressable
       onPress={m.locked || disabled ? undefined : () => onToggle(idx)}
       accessibilityRole="button"
-      accessibilityLabel={m.locked ? 'Vaste spiegel' : 'Spiegel, tik om te draaien'}
+      accessibilityLabel={m.locked ? t('mirrorLocked') : t('mirror')}
       style={{ position: 'absolute', left: m.x * cell, top: m.y * cell, width: cell, height: cell }}
     >
       {hinted && (
@@ -232,15 +296,15 @@ const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disa
         }}
       />
       <Animated.View style={{ width: cell, height: cell, transform: [{ rotate }] }}>
-        <Svg width={cell} height={cell}>
-          <Line x1={pad} y1={cell - pad} x2={cell - pad} y2={pad} stroke={color} strokeWidth={cell * 0.11} strokeLinecap="round" />
-          <Line x1={pad + cell * 0.04} y1={cell - pad - cell * 0.04} x2={cell - pad - cell * 0.04} y2={pad + cell * 0.04} stroke="#FFFFFF" strokeOpacity={m.locked ? 0.15 : 0.5} strokeWidth={cell * 0.025} strokeLinecap="round" />
-        </Svg>
+        <AntiqueMirror cell={cell} locked={m.locked} />
       </Animated.View>
       {m.locked && (
-        <View pointerEvents="none" style={{ position: 'absolute', left: cell / 2 - cell * 0.09, top: cell / 2 - cell * 0.09 }}>
-          <Svg width={cell * 0.18} height={cell * 0.18}>
-            <Circle cx={cell * 0.09} cy={cell * 0.09} r={cell * 0.08} fill={colors.bg} stroke={colors.mirrorLocked} strokeWidth={2} />
+        <View pointerEvents="none" style={{ position: 'absolute', right: cell * 0.04, top: cell * 0.04 }}>
+          <Svg width={cell * 0.26} height={cell * 0.3} viewBox="0 0 26 30">
+            <Path d="M7 13V9a6 6 0 0 1 12 0v4" stroke="#2C221A" strokeWidth={5} fill="none" />
+            <Path d="M7 13V9a6 6 0 0 1 12 0v4" stroke="#C9A45C" strokeWidth={2.6} fill="none" />
+            <Rect x={3} y={12} width={20} height={15} rx={3} fill="#C9A45C" stroke="#2C221A" strokeWidth={1.8} />
+            <Circle cx={13} cy={19} r={2.2} fill="#2C221A" />
           </Svg>
         </View>
       )}

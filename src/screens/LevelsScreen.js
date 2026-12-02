@@ -4,6 +4,7 @@ import { Header, Stars } from '../components/ui.js';
 import { LEVELS_PER_WORLD, WORLDS } from '../engine/levels.js';
 import { isLevelUnlocked, useProgress } from '../storage.js';
 import { colors, worldColors } from '../theme.js';
+import { t, worldText } from '../i18n.js';
 
 export default function LevelsScreen({ params, nav }) {
   const insets = useSafeAreaInsets();
@@ -11,6 +12,7 @@ export default function LevelsScreen({ params, nav }) {
   const progress = useProgress();
   const world = WORLDS[params.world - 1];
   const accent = worldColors[world.id];
+  const wt = worldText(world.id);
 
   const gridW = Math.min(width, 520) - 32;
   const gap = 10;
@@ -18,9 +20,9 @@ export default function LevelsScreen({ params, nav }) {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <Header title={`${world.id}. ${world.name}`} onBack={nav.back} />
+      <Header title={`${world.id}. ${wt.name}`} onBack={nav.back} />
       <ScrollView contentContainerStyle={{ alignItems: 'center', paddingBottom: insets.bottom + 24 }}>
-        <Text style={[styles.tagline, { color: accent }]}>{world.tagline}</Text>
+        <Text style={[styles.tagline, { color: accent }]}>{wt.tagline}</Text>
         <View style={[styles.grid, { width: gridW, gap }]}>
           {Array.from({ length: LEVELS_PER_WORLD }).map((_, l) => {
             const unlocked = isLevelUnlocked(progress.data, world.id, l);
@@ -30,7 +32,7 @@ export default function LevelsScreen({ params, nav }) {
                 key={l}
                 onPress={unlocked ? () => nav.push('game', { mode: 'level', world: world.id, level: l }) : undefined}
                 accessibilityRole="button"
-                accessibilityLabel={`Level ${l + 1}${unlocked ? `, ${stars} sterren` : ', op slot'}`}
+                accessibilityLabel={unlocked ? t('levelA11y', { n: l + 1, stars }) : t('levelLockedA11y', { n: l + 1 })}
                 style={({ pressed }) => [
                   styles.tile,
                   { width: tile, height: tile + 8 },

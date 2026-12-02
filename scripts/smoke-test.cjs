@@ -27,27 +27,27 @@ const server = http.createServer((req, res) => {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}/1-home.png` });
 
-  await page.getByRole('button', { name: 'Spelen' }).click();
+  await page.getByRole('button', { name: 'Play' }).click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/2-game-start.png` });
 
   // Level 1: één spiegel draaien
-  await page.getByRole('button', { name: 'Spiegel, tik om te draaien' }).first().click();
+  await page.getByRole('button', { name: 'Mirror, tap to rotate' }).first().click();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${out}/3-win.png` });
-  const won = await page.getByText(/^(Perfect!|Opgelost)$/).count();
+  const won = await page.getByText(/^(Perfect!|Solved)$/).count();
 
-  await page.getByRole('button', { name: 'Volgende level' }).click();
+  await page.getByRole('button', { name: 'Next level' }).click();
   await page.waitForTimeout(800);
   await page.getByRole('button', { name: 'Hint' }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/4-hint.png` });
 
-  await page.getByRole('button', { name: 'Terug' }).click();
-  await page.getByRole('button', { name: 'Werelden' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Worlds' }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/5-worlds.png` });
-  await page.getByRole('button', { name: /Wereld 1/ }).click();
+  await page.getByRole('button', { name: /^World 1,/ }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/6-levels.png` });
 
