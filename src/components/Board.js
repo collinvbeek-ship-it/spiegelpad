@@ -8,7 +8,7 @@ const NATIVE = Platform.OS !== 'web';
 
 const targetColor = (t) => beamColors[t.color || 'W'];
 
-function SourceIcon({ s, cell }) {
+function SourceIcon({ s, cell, theme }) {
   const cx = (s.x + 0.5) * cell;
   const cy = (s.y + 0.5) * cell;
   const r = cell * 0.3;
@@ -16,6 +16,14 @@ function SourceIcon({ s, cell }) {
   return (
     <G>
       <Circle cx={cx} cy={cy} r={r * 1.5} fill={beamColors.W} opacity={0.12} />
+      {theme ? (
+        <G>
+          <Circle cx={cx + 2} cy={cy + cell * 0.1} r={r * 1.25} fill="#000" opacity={0.35} />
+          <Circle cx={cx} cy={cy + cell * 0.05} r={r * 1.25} fill={theme.borderDark} />
+          <Circle cx={cx} cy={cy} r={r * 1.25} fill={theme.post} />
+          <Circle cx={cx} cy={cy} r={r * 1.05} fill={theme.postTop} />
+        </G>
+      ) : null}
       <Circle cx={cx} cy={cy} r={r} fill={colors.bgElevated} stroke={beamColors.W} strokeWidth={2} />
       <G transform={`translate(${cx} ${cy}) rotate(${angle})`}>
         <Path d={`M${-r * 0.35} ${-r * 0.45} L${r * 0.55} 0 L${-r * 0.35} ${r * 0.45} Z`} fill={beamColors.W} />
@@ -24,13 +32,20 @@ function SourceIcon({ s, cell }) {
   );
 }
 
-function TargetIcon({ t, cell, lit }) {
+function TargetIcon({ t, cell, lit, theme }) {
   const cx = (t.x + 0.5) * cell;
   const cy = (t.y + 0.5) * cell;
   const c = targetColor(t);
   const r = cell * 0.27;
   return (
     <G>
+      {theme ? (
+        <G>
+          <Circle cx={cx + 2} cy={cy + cell * 0.08} r={r * 1.35} fill="#000" opacity={0.3} />
+          <Circle cx={cx} cy={cy} r={r * 1.35} fill={theme.borderDark} />
+          <Circle cx={cx} cy={cy - 1} r={r * 1.22} fill={theme.border} />
+        </G>
+      ) : null}
       {lit && <Circle cx={cx} cy={cy} r={cell * 0.48} fill="url(#glow)" />}
       {lit && <Circle cx={cx} cy={cy} r={r * 1.35} fill={c} opacity={0.25} />}
       <Circle cx={cx} cy={cy} r={r} fill={lit ? c : colors.bg} stroke={c} strokeWidth={2.5} />
@@ -56,6 +71,57 @@ function FilterIcon({ f, cell }) {
   );
 }
 
+function Wall({ w, cell, theme }) {
+  const x = w.x * cell;
+  const y = w.y * cell;
+  const m = cell * 0.1;
+  const s = cell - m * 2;
+  const d = cell * 0.12; // hoogte van de zijkant
+  const style = theme ? theme.wall : 'plain';
+  const pal = {
+    hedge: { side: '#174A24', top: '#2A7339', hi: '#45A052' },
+    crystalRock: { side: '#232A3B', top: '#3A4256', hi: '#56617E' },
+    sandstone: { side: '#86633A', top: '#B48A56', hi: '#D3AC74' },
+    starstone: { side: '#2A2145', top: '#4A3B72', hi: '#6A58A0' },
+    plain: { side: colors.wall, top: colors.wall, hi: colors.bgElevated },
+  }[style];
+  return (
+    <G>
+      <Rect x={x + m + d * 0.4} y={y + m + d * 1.2} width={s} height={s - d} rx={cell * 0.14} fill="#000" opacity={0.35} />
+      <Rect x={x + m} y={y + m} width={s} height={s} rx={cell * 0.14} fill={pal.side} />
+      <Rect x={x + m} y={y + m - d * 0.2} width={s} height={s - d} rx={cell * 0.14} fill={pal.top} />
+      {style === 'hedge' && (
+        <G>
+          <Circle cx={x + cell * 0.36} cy={y + cell * 0.36} r={cell * 0.14} fill={pal.hi} />
+          <Circle cx={x + cell * 0.62} cy={y + cell * 0.44} r={cell * 0.12} fill={pal.hi} opacity={0.8} />
+          <Circle cx={x + cell * 0.42} cy={y + cell * 0.62} r={cell * 0.1} fill={pal.hi} opacity={0.7} />
+        </G>
+      )}
+      {style === 'crystalRock' && (
+        <G>
+          <Path d={`M${x + cell * 0.42} ${y + cell * 0.6} L${x + cell * 0.5} ${y + cell * 0.25} L${x + cell * 0.6} ${y + cell * 0.6} Z`} fill={beamColors.G} opacity={0.9} />
+          <Path d={`M${x + cell * 0.42} ${y + cell * 0.6} L${x + cell * 0.5} ${y + cell * 0.25} L${x + cell * 0.5} ${y + cell * 0.6} Z`} fill="#FFFFFF" opacity={0.35} />
+        </G>
+      )}
+      {style === 'sandstone' && (
+        <G>
+          <Rect x={x + m} y={y + m - d * 0.2} width={s} height={cell * 0.1} rx={cell * 0.05} fill={pal.hi} />
+          <Path d={`M${x + cell * 0.3} ${y + cell * 0.45} L${x + cell * 0.45} ${y + cell * 0.55} L${x + cell * 0.6} ${y + cell * 0.42}`} stroke={pal.side} strokeWidth={1.5} fill="none" />
+        </G>
+      )}
+      {style === 'starstone' && (
+        <G>
+          <Rect x={x + m + 3} y={y + m - d * 0.2 + 3} width={s - 6} height={s - d - 6} rx={cell * 0.1} fill="none" stroke="#C9A45C" strokeWidth={1.5} opacity={0.8} />
+          <Circle cx={x + cell / 2} cy={y + cell * 0.44} r={cell * 0.07} fill="#E8CB86" />
+        </G>
+      )}
+      {style === 'plain' && (
+        <Rect x={x + cell * 0.22} y={y + cell * 0.22} width={cell * 0.56} height={cell * 0.56} rx={cell * 0.08} fill={pal.hi} opacity={0.7} />
+      )}
+    </G>
+  );
+}
+
 function Beam({ segments, cell }) {
   return (
     <G>
@@ -76,7 +142,7 @@ function Beam({ segments, cell }) {
 }
 
 // Eén spiegel: draait met een animatie een kwartslag bij elke wissel.
-const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disabled }) {
+const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disabled, theme }) {
   const deg = useRef(type === '/' ? 0 : 90);
   const rot = useRef(new Animated.Value(deg.current)).current;
   const prevType = useRef(type);
@@ -141,6 +207,16 @@ const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disa
           }}
         />
       )}
+      {theme ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
+          <Svg width={cell} height={cell}>
+            <Circle cx={cell / 2 + 2} cy={cell / 2 + cell * 0.09} r={cell * 0.3} fill="#000" opacity={0.35} />
+            <Circle cx={cell / 2} cy={cell / 2 + cell * 0.04} r={cell * 0.3} fill={theme.borderDark} />
+            <Circle cx={cell / 2} cy={cell / 2} r={cell * 0.3} fill={m.locked ? theme.borderDark : theme.border} />
+            <Circle cx={cell / 2} cy={cell / 2} r={cell * 0.22} fill={theme.tileDark} opacity={0.6} />
+          </Svg>
+        </View>
+      ) : null}
       <Animated.View
         pointerEvents="none"
         style={{
@@ -172,7 +248,7 @@ const Mirror = memo(function Mirror({ m, idx, type, cell, onToggle, hinted, disa
   );
 });
 
-export default function Board({ level, state, result, width, onToggle, hintIdx, pointerIdx, disabled, solved }) {
+export default function Board({ level, state, result, width, onToggle, hintIdx, pointerIdx, disabled, solved, theme }) {
   const { size } = level;
   const cell = width / size;
 
@@ -185,7 +261,7 @@ export default function Board({ level, state, result, width, onToggle, hintIdx, 
 
   return (
     <View style={{ width, height: width }}>
-      <View
+      {theme ? null : <View
         pointerEvents="none"
         style={{
           position: 'absolute',
@@ -198,7 +274,7 @@ export default function Board({ level, state, result, width, onToggle, hintIdx, 
           borderColor: colors.border,
           backgroundColor: 'rgba(7,11,20,0.75)',
         }}
-      />
+      />}
       <Animated.View
         pointerEvents="none"
         style={{
@@ -226,23 +302,27 @@ export default function Board({ level, state, result, width, onToggle, hintIdx, 
           const x = i % size;
           const y = Math.floor(i / size);
           return (
-            <Rect
-              key={i}
-              x={x * cell + 1.5}
-              y={y * cell + 1.5}
-              width={cell - 3}
-              height={cell - 3}
-              rx={cell * 0.14}
-              fill={(x + y) % 2 ? colors.cell : colors.cellAlt}
-            />
+            <G key={i}>
+              <Rect
+                x={x * cell + 1.5}
+                y={y * cell + 1.5}
+                width={cell - 3}
+                height={cell - 3}
+                rx={cell * 0.14}
+                fill={theme ? ((x + y) % 2 ? theme.tileA : theme.tileB) : (x + y) % 2 ? colors.cell : colors.cellAlt}
+              />
+              {theme ? (
+                <G>
+                  <Rect x={x * cell + 1.5 + cell * 0.1} y={y * cell + 2.5} width={cell - 3 - cell * 0.2} height={1.5} rx={1} fill={theme.tileLight} opacity={0.9} />
+                  <Rect x={x * cell + 1.5 + cell * 0.1} y={(y + 1) * cell - 3.5} width={cell - 3 - cell * 0.2} height={1.5} rx={1} fill="#000" opacity={0.3} />
+                </G>
+              ) : null}
+            </G>
           );
         })}
 
         {level.walls.map((w, i) => (
-          <G key={`w${i}`}>
-            <Rect x={w.x * cell + 3} y={w.y * cell + 3} width={cell - 6} height={cell - 6} rx={cell * 0.12} fill={colors.wall} />
-            <Rect x={w.x * cell + cell * 0.22} y={w.y * cell + cell * 0.22} width={cell * 0.56} height={cell * 0.56} rx={cell * 0.08} fill={colors.bgElevated} opacity={0.7} />
-          </G>
+          <Wall key={`w${i}`} w={w} cell={cell} theme={theme} />
         ))}
 
         {level.filters.map((f, i) => (
@@ -252,10 +332,10 @@ export default function Board({ level, state, result, width, onToggle, hintIdx, 
         <Beam segments={result.segments} cell={cell} />
 
         {level.targets.map((t, i) => (
-          <TargetIcon key={`t${i}`} t={t} cell={cell} lit={result.lit[i]} />
+          <TargetIcon key={`t${i}`} t={t} cell={cell} lit={result.lit[i]} theme={theme} />
         ))}
 
-        <SourceIcon s={level.source} cell={cell} />
+        <SourceIcon s={level.source} cell={cell} theme={theme} />
       </Svg>
 
       <BeamFlow segments={result.segments} cell={cell} width={width} solved={solved} />
@@ -274,6 +354,7 @@ export default function Board({ level, state, result, width, onToggle, hintIdx, 
           hinted={hintIdx === i}
           disabled={disabled}
           onToggle={onToggle}
+          theme={theme}
         />
       ))}
 

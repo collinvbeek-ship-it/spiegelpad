@@ -16,18 +16,19 @@ Kopieer deze velden in App Store Connect (Nederlands als primaire taal).
 puzzel,logica,licht,laser,spiegel,brein,denkspel,dagpuzzel,levels,offline,rustig,hersenkraker
 
 **Promotietekst (max 170):**
-Draai spiegels, buig het licht en raak elk doel. 100 levels en elke dag een nieuwe puzzel. Geen account, geen advertenties.
+Draai spiegels, buig het licht en raak elk doel in vier sfeervolle arena's. 100 levels en elke dag een nieuwe puzzel. Geen advertenties.
 
 **Beschrijving:**
 Leid de lichtstraal naar elk doel door spiegels te draaien. Klinkt simpel, tot er drie doelen, muren en kleurfilters in de weg staan.
 
 Spiegelpad is een rustige logische puzzel voor tussendoor. Elke tik draait een spiegel een kwartslag, en je ziet meteen waar het licht naartoe gaat. Los elk level op in zo min mogelijk zetten en verdien drie sterren.
 
-- 100 levels verdeeld over vier werelden
-- Eerste licht: leer de basis
-- Meerdere doelen: één straal, alle doelen tegelijk
-- Muren: vaste spiegels en lokspiegels
-- Kleur: filters kleuren het licht, elk doel wil zijn eigen kleur
+- 100 levels verdeeld over vier arena's, elk met een eigen sfeer
+- Tempeltuin: leer de basis tussen bomen, vijvers en lantaarns
+- Kristalgrot: één straal, alle doelen tegelijk
+- Woestijnruïne: muren, vaste spiegels en lokspiegels
+- Sterrenwacht: filters kleuren het licht, elk doel wil zijn eigen kleur
+- Korte tutorial in de eerste levels
 - Elke dag een nieuwe dagpuzzel
 - Hints als je vastzit
 - Volledig offline speelbaar

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
+import { themeFor } from '../arena/themes.js';
 import { trace } from '../engine/board.js';
 import { colors } from '../theme.js';
 import Board from './Board.js';
@@ -73,7 +74,7 @@ export default function IntroCard({ world, accent, onClose }) {
         <Text style={[styles.kicker, { color: accent }]}>WERELD {world.id}</Text>
         <Text style={styles.title}>{ex.title}</Text>
         <View style={styles.example}>
-          <Board level={ex.level} state={ex.state} result={result} width={168} onToggle={noop} disabled solved={false} />
+          <Board level={ex.level} state={ex.state} result={result} width={168} onToggle={noop} disabled solved={false} theme={themeFor(world.id)} />
         </View>
         <Text style={styles.text}>{ex.text}</Text>
         <Button label="Begrepen" onPress={onClose} style={{ alignSelf: 'stretch', marginTop: 18 }} />
@@ -101,6 +102,6 @@ const styles = StyleSheet.create({
   },
   kicker: { fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
   title: { color: colors.text, fontSize: 22, fontWeight: '800', marginTop: 4, textAlign: 'center' },
-  example: { marginVertical: 22, padding: 10 },
+  example: { marginVertical: 22, padding: 8, borderRadius: 16, backgroundColor: '#00000055' },
   text: { color: colors.textDim, fontSize: 15, lineHeight: 22, textAlign: 'center' },
 });

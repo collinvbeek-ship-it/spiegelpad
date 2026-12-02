@@ -37,7 +37,7 @@ const H = 956;
   for (let w = 1; w <= 4; w++) for (let l = 0; l < 24; l++) stars[`w${w}-l${l}`] = (l * 7 + w) % 5 === 0 ? 2 : 3;
   await page.goto('http://localhost:8124/spiegelpad/play/');
   await page.evaluate((s) => {
-    localStorage.setItem('spiegelpad:v1', JSON.stringify({ stars: s, daily: {}, settings: { sound: false, haptics: false }, seenTips: {} }));
+    localStorage.setItem('spiegelpad:v1', JSON.stringify({ stars: s, daily: {}, settings: { sound: false, haptics: false }, seenTips: { 2: true, 3: true, 4: true } }));
   }, stars);
   await page.reload();
   await page.waitForTimeout(1200);
@@ -103,7 +103,7 @@ const H = 956;
     ['kleur', 'Buig het licht', 'Draai spiegels en leid de straal naar elk doel.'],
     ['muren', 'Denk vooruit', 'Muren, vaste spiegels en lokspiegels.'],
     ['win', 'Drie sterren', 'Los elk level op in zo min mogelijk zetten.'],
-    ['werelden', '100 levels', 'Vier werelden, elk met een nieuwe twist.'],
+    ['werelden', '4 arena\'s', '100 levels, elke arena een nieuwe twist.'],
     ['home', 'Elke dag nieuw', 'Een verse dagpuzzel, iedere dag.'],
   ];
 

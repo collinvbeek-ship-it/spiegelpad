@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Arena from '../arena/Arena.js';
+import { themeFor, themeForDate } from '../arena/themes.js';
 import Board from '../components/Board.js';
 import { Burst, NATIVE } from '../components/effects.js';
 import IntroCard from '../components/IntroCard.js';
@@ -166,11 +168,23 @@ export default function GameScreen({ params, nav }) {
   };
   const accent = worldColors[params.world] || colors.accent;
 
-  const boardWidth = Math.min(winW - 32, winH - insets.top - insets.bottom - 260, 520);
+  const boardWidth = Math.min(winW - 84, winH - insets.top - insets.bottom - 290, 500);
+  const theme = mode === 'daily' ? themeForDate(params.dateKey) : themeFor(params.world);
+  const [wrap, setWrap] = useState(null);
+  const boardRect = useMemo(
+    () =>
+      wrap
+        ? { x: wrap.x + (wrap.width - boardWidth) / 2, y: wrap.y + (wrap.height - boardWidth) / 2, size: boardWidth }
+        : null,
+    [wrap, boardWidth],
+  );
   const finalStars = starsFor(moves, level.par, usedHint);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
+      {boardRect ? (
+        <Arena width={winW} height={winH} board={boardRect} theme={theme} seed={level.id} id="game" />
+      ) : null}
       <Header title={title} onBack={nav.back} />
 
       <View style={styles.stats}>
@@ -190,7 +204,13 @@ export default function GameScreen({ params, nav }) {
         ) : null}
       </View>
 
-      <View style={styles.boardWrap}>
+      <View
+        style={styles.boardWrap}
+        onLayout={(e) => {
+          const { x, y, width: w, height: h } = e.nativeEvent.layout;
+          setWrap((prev) => (prev && prev.x === x && prev.y === y && prev.width === w && prev.height === h ? prev : { x, y, width: w, height: h }));
+        }}
+      >
         <Board
           key={`${level.id}-${round}`}
           level={level}
@@ -202,6 +222,7 @@ export default function GameScreen({ params, nav }) {
           pointerIdx={pointerIdx}
           disabled={won || introOpen}
           solved={won}
+          theme={theme}
         />
       </View>
 
@@ -310,7 +331,17 @@ function PopStar({ filled, delay }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: 'transparent' },
-  stats: { flexDirection: 'row', justifyContent: 'center', gap: 36, marginTop: 4 },
+  stats: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 28,
+    marginTop: 4,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(6,9,17,0.55)',
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 18,
+  },
   stat: { alignItems: 'center', minWidth: 56 },
   statValue: { color: colors.text, fontSize: 24, fontWeight: '800', fontVariant: ['tabular-nums'] },
   statLabel: { color: colors.textDim, fontSize: 12, marginTop: 2, letterSpacing: 1, textTransform: 'uppercase' },

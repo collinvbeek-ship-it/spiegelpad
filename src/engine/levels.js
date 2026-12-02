@@ -6,25 +6,25 @@ export const LEVEL_VERSION = 'v1';
 export const WORLDS = [
   {
     id: 1,
-    name: 'Eerste licht',
+    name: 'Tempeltuin',
     tagline: 'Draai de spiegels, raak het doel.',
     tip: 'Tik op een spiegel om hem te draaien. Leid het licht naar het doel.',
   },
   {
     id: 2,
-    name: 'Meerdere doelen',
+    name: 'Kristalgrot',
     tagline: 'Eén straal, meerdere doelen.',
     tip: 'Alle doelen moeten tegelijk oplichten.',
   },
   {
     id: 3,
-    name: 'Muren',
+    name: 'Woestijnruïne',
     tagline: 'Muren en vaste spiegels.',
     tip: 'Muren houden licht tegen. Spiegels met een slot kun je niet draaien.',
   },
   {
     id: 4,
-    name: 'Kleur',
+    name: 'Sterrenwacht',
     tagline: 'Filters kleuren het licht.',
     tip: 'Een filter kleurt het licht. Een doel licht alleen op in zijn eigen kleur.',
   },
